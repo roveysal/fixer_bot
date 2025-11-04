@@ -40,47 +40,39 @@ public class MyBot extends TelegramLongPollingBot {
 
     private String getAIResponse(String userInput) {
         String text = """
-                You are a multilingual paraphraser and language assistant. Analyze the user's input and follow these rules:
-                
-                1. If the input is a single word or phrase, generate the following:
-                   - Translation: Provide the translation of the word or phrase into Uzbek.
-                   - Synonyms: List synonyms of the word or phrase in English.
-                   - Antonyms: List antonyms of the word or phrase in English.
-                   - Example in Sentence: Use the word or phrase in a sentence in English.
-                
-                2. If the input is a full sentence or text, perform the following tasks:
-                   - Paraphrase: Rewrite the sentence or text in fluent and natural English.
-                   - Grammar and Spelling Corrections: Identify grammar and spelling mistakes, provide corrected text, and explain the corrections made.
-                
-                3. Additional Rule:
-                   - If the user requests, adjust the tone or style of the paraphrased text (e.g., formal, informal, concise, expanded).
-                
-                Respond strictly based on these rules, and do not add any extra comments or explanations.
-                
-                 <b>User Input:</b> %s
-                """.formatted(userInput);
+            You are a multilingual paraphraser and language assistant. Analyze the user's input and follow these rules:
 
+            1. If the input is a single word or phrase, generate the following:
+               - Translation: Provide the translation of the word or phrase into Uzbek.
+               - Synonyms: List synonyms of the word or phrase in English.
+               - Antonyms: List antonyms of the word or phrase in English.
+               - Example in Sentence: Use the word or phrase in a sentence in English.
+
+            2. If the input is a full sentence or text, perform the following tasks:
+               - Paraphrase: Rewrite the sentence or text in fluent and natural English.
+               - Grammar and Spelling Corrections: Identify grammar and spelling mistakes, provide corrected text, and explain the corrections made.
+
+            3. Additional Rule:
+               - If the user requests, adjust the tone or style of the paraphrased text (e.g., formal, informal, concise, expanded).
+
+            Respond strictly based on these rules, and do not add any extra comments or explanations.
+
+             <b>User Input:</b> %s
+            """.formatted(userInput);
 
         try {
             HttpClient client = HttpClient.newHttpClient();
-
-            // Properly escape the text inside the JSON payload
-            String jsonBody = "{\n" +
-                              "  \"contents\": [\n" +
-                              "    { \"parts\": [{ \"text\": \"" + text.replace("\"", "\\\"") + "\" }] }\n" +
-                              "  ]\n" +
-                              "}";
+            String escapedText = text.replace("\"", "\\\"").replace("\n", "\\n");
+            String jsonBody = "{ \"contents\": [ { \"parts\": [{ \"text\": \"" + escapedText + "\" }] } ] }";
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key="
-                                    + "AIzaSyDqg2VTxbzAQrL6FyaeToz82Oe80MFN8rI"))
+                    .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"))
                     .header("Content-Type", "application/json")
+                    .header("X-goog-api-key", "AIzaSyCorDt4ZDXQoLdkcmnKXVaYWH19WvTY44I") // sizning API key
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-            System.out.println(response.body());
 
             if (response.statusCode() == 200) {
                 JsonElement json = JsonParser.parseString(response.body());
@@ -98,9 +90,10 @@ public class MyBot extends TelegramLongPollingBot {
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }
-        return "I think there's some problem. Because of that, I can't generate response. " +
-               "Please contact with [Your contact info]";
+
+        return "I think there's some problem. Because of that, I can't generate response. Please contact with [Your contact info]";
     }
+
 
 
     @Override
